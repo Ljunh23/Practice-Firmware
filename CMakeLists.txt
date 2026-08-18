@@ -45,7 +45,7 @@ file(GLOB_RECURSE SRC_FILES "MyApp/*.c")
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-    ${SRC_FILES}
+     ${SRC_FILES}
 )
 
 # Add include paths
@@ -56,7 +56,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     MyApp/bsp
     MyApp/common
     MyApp/hw
-    MyApp/hw/driver    
+    MyApp/hw/driver
 )
 
 # Add project symbols (macros)
@@ -73,7 +73,6 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
     # Add user defined libraries
 )
-
 target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
     "-u" "_printf_float"
 

@@ -59,106 +59,6 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-// typedef struct _Button_t{
-//   GPIO_TypeDef* port;
-//   uint16_t pin;
-//   uint32_t last_debounce_time;
-//   GPIO_PinState las_raw_state;
-//   GPIO_PinState stable_state;
-// }Button_t;
-
-// void Button_Init(Button_t* btn, GPIO_TypeDef* port, uint16_t pin){
-//   btn->port = port;
-//   btn->pin = pin;
-//   btn->last_debounce_time = 0;
-//   btn->las_raw_state = HAL_GPIO_ReadPin(port, pin);
-//   btn->stable_state = btn->las_raw_state;
-// }
-
-// void HAL_GPIO_EXIT_Callback(uint16_t GPIO_Pin){
-//   if(GPIO_Pin == GPIO_PIN_13){
-//     HAL_GPIO_TogglePin(GPIO, GPIO_PIN_5);
-//   }
-// }
-
-// void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
-//   if(huart->Instance == USART2)
-//   {
-//     if(rx_data == 'a'){
-//       printf("Hello STM32 Cortex-M4 USART Polling!\r\n");        
-//     }
-//     else{
-//       //HAL_UART_Transmit(&huart2, &rx_data, 1, 10);
-//       HAL_UART_Transmit(&huart2, rx_buffer, RX_BUF_SIZE, 100);
-//     }
-//     //HAL_UART_Receive_IT(&huart2, &rx_data, 1);
-//     //HAL_UART_Receive_DMA(&huart2, rx_buffer, RX_BUF_SIZE);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart2, rx_buffer, RX_BUF_SIZE);
-
-//   }
-
-// }
-// void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
-// {
-//   if(huart->Instance == USART2)
-//   {
-//     buf[len++] = buffer2[0];
-//     if (buffer2[0] == '\b') {
-//       HAL_UART_Transmit(&huart2, (const uint8_t *)" \b", 2, 100);
-//       len -= 2;
-//       buffer2[0] = 0;
-//       buf[len] = buffer2[0];
-//     }
-//     else if(memchr(buffer2, '\r', Size) != NULL || memchr(buffer2, '\n', Size) != NULL){
-//       buf[len++] = '\n';
-//       //buf[len++] = buffer2[0]
-//       HAL_UART_Transmit(&huart1, buf, len, 100);
-//       len = 0;
-
-//       memset(buffer2, 0, Size);
-//       memset(buf, 0, RX_BUF_SIZE);
-      
-//     }
-//     // else{
-//     //   buf[len++] = buffer2[0];
-//     // }
-//    // HAL_UART_DMAStop(&huart2);
-// //    HAL_UARTEx_ReceiveToIdle_DMA(&huart1, buffer1, RX_BUF_SIZE);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart2, buffer2, RX_BUF_SIZE);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, buffer1, RX_BUF_SIZE);
-
-//   }
-
-//   if(huart->Instance == USART1)
-//   {
-    
-//      //HAL_UART_Transmit(&huart2, &rx_data, 1, 10);
-//     HAL_UART_Transmit(&huart2, buffer1, Size, 100);
-    
-//  //  HAL_UART_DMAStop(&huart1);
-//     memset(buffer1, 0, Size);
-// //    HAL_UARTEx_ReceiveToIdle_DMA(&huart2, buffer2, RX_BUF_SIZE);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, buffer1, RX_BUF_SIZE);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart2, buffer2, RX_BUF_SIZE);
-
-//     //HAL_UART_Receive_IT(&huart2, &rx_data, 1);
-//     //HAL_UARTEx_ReceiveToIdle_DMA(&huart2, rx_buffer, RX_BUF_SIZE);
-//   }
-// }
-
-// void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart){
-//   if(huart->Instance == USART2){
-//     //HAL_UART_DMAStop(&huart2);
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart2, buffer2, RX_BUF_SIZE);
-//   }
-
-//   if(huart->Instance == USART1){
-//     //HAL_UART_DMAStop(&huart1);
-    
-//     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, buffer1, RX_BUF_SIZE);
-//   }
-// }
-
 
 /* USER CODE END 0 */
 
@@ -193,7 +93,6 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_USART2_UART_Init();
-  MX_USART1_UART_Init();
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   apInit();
@@ -206,21 +105,10 @@ int main(void)
   while (1)
   {
 
-    // if(HAL_UART_Receive(&huart2, &rx_data, 1, 10) == HAL_OK)
-    // {
-    //   if(rx_data == 'a'){
-    //     printf("Hello STM32 Cortex-M4 USART Polling!\r\n");        
-    //   }
-    //   else{
-    //     HAL_UART_Transmit(&huart2, &rx_data, 1, 10);
-    //   }
-
-    // }
-  }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  
+  }
   /* USER CODE END 3 */
 }
 
@@ -246,9 +134,9 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
-  RCC_OscInitStruct.PLL.PLLM = 16;
-  RCC_OscInitStruct.PLL.PLLN = 336;
-  RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV4;
+  RCC_OscInitStruct.PLL.PLLM = 8;
+  RCC_OscInitStruct.PLL.PLLN = 84;
+  RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
   RCC_OscInitStruct.PLL.PLLQ = 4;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {
