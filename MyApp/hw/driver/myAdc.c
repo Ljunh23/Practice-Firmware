@@ -50,3 +50,12 @@ uint32_t Adc_Ch4(void){
   HAL_ADC_Stop(&hadc1);
   return temp_Adc;
 }
+
+extern uint32_t adc_multi_values[3];
+
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc){
+    adc_multi_values[0] = HAL_ADC_GetValue(&hadc1);
+    adc_multi_values[1] = HAL_ADC_GetValue(&hadc1);
+    adc_multi_values[2] = HAL_ADC_GetValue(&hadc1);
+    HAL_ADC_Start_IT(ADC_HandleTypeDef *hadc)
+}
