@@ -19,12 +19,17 @@ void apInit(void) {
 }
 
 float internal_temp=0;
+float water_depth = 0;
 
 void apMain(void) {
 
   while (1) {
     adcUpdate();
     internal_temp=adcGetTemp();
+    water_depth = adcGetWater();
+    printf(">temp:%.2f\n", internal_temp);
+    printf(">water_mm:%.2f\n", water_depth);
+    printf(">water_raw:%lu\n", Adc_GetWaterRaw());
     HAL_Delay(10);
   }
 }

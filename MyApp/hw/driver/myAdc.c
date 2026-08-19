@@ -18,17 +18,24 @@
 #define VREF_MV                  3300.0f /* ADC 기준 전압: 3.3V */
 #define ADC_MAX_VAL              4095.0f /* 12비트 ADC 최대값 */
 
+/* 수위 센서(SZH-EK057) 캘리브레이션 설정값 */
+#define WATER_RAW_MIN            0       /* 공기 중 일 때 Raw 값 (Live Watch 확인 후 필요시 변경) */
+#define WATER_RAW_MAX            2500    /* 물에 최대 감지선까지 잠겼을 때 Raw 값 */
+#define WATER_MAX_MM             40.0f   /* 센서 최대 감지 길이 (40mm) */
+
 /* DMA 전송용 버퍼 (Half-Word / 16비트 정렬) */
 
-uint32_t adc_multi_values[4] = {0, 0, 0,0};
+uint32_t adc_multi_values[5] = {0, 0, 0,0, 0};
 static uint16_t adc_dma_buf = 0;
 
 /* DMA 인터럽트와 메인 루프 간 공유 변수 */
 static volatile uint32_t adc_raw_val = 0;
+static volatile uint32_t water_sensor_raw = 0;
 static volatile bool is_conv_done = false;
 
 /* 계산된 결과 변수 (메인 컨텍스트에서 갱신) */
 static float calculated_temp = 0.0f;
+static float calculated_water_mm = 0.0f;
 static bool temp_updated_flag = false;
 
 static uint32_t sample_interval_ms = 500; /* 기본 샘플링 주기: 0.5초 (500ms) */
@@ -38,13 +45,14 @@ void adcInit(void)
 {
   adc_dma_buf = 0;
   adc_raw_val = 0;
+  water_sensor_raw = 0;
   is_conv_done = false;
   calculated_temp = 0.0f;
   temp_updated_flag = false;
   sample_interval_ms = 500;
   is_running = true;
   
-  HAL_ADC_Start_DMA(&hadc1,adc_multi_values, 4);
+  HAL_ADC_Start_DMA(&hadc1,adc_multi_values, 5);
 }
 
 
@@ -94,13 +102,27 @@ uint32_t Adc_Ch4(void){
   HAL_ADC_Stop(&hadc1);
   return temp_Adc;
 }
+uint32_t Adc_Ch6(void){
+  sConfig.Channel = ADC_CHANNEL_6;
+  sConfig.Rank = 1;
+  sConfig.SamplingTime = ADC_SAMPLETIME_84CYCLES;
+  if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  HAL_ADC_Start(&hadc1);
+  HAL_ADC_PollForConversion(&hadc1, 100);
+  uint32_t water_Adc=HAL_ADC_GetValue(&hadc1);
 
-
+  HAL_ADC_Stop(&hadc1);
+  return water_Adc;
+}
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc){
   if(hadc->Instance==ADC1){
     is_conv_done=true;
     adc_raw_val=adc_multi_values[3];
+    water_sensor_raw = adc_multi_values[4];
   }
 }
 
@@ -131,6 +153,12 @@ void adcUpdate(void)
       calculated_temp = ((vsense_mv - V25_MV) / AVG_SLOPE) + 25.0f;
     }
 
+    float raw_w = (float)water_sensor_raw;
+    if (raw_w < WATER_RAW_MIN) raw_w = WATER_RAW_MIN;
+    if (raw_w > WATER_RAW_MAX) raw_w = WATER_RAW_MAX;
+
+    calculated_water_mm = ((raw_w - WATER_RAW_MIN) / (WATER_RAW_MAX - WATER_RAW_MIN)) * WATER_MAX_MM;
+
     temp_updated_flag = true;
   }
 
@@ -138,4 +166,11 @@ void adcUpdate(void)
 
 float adcGetTemp(void){
   return calculated_temp;
+}
+
+float adcGetWater(void){
+  return calculated_water_mm;
+}
+uint32_t Adc_GetWaterRaw(void){
+  return water_sensor_raw;
 }

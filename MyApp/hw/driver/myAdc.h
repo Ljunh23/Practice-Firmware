@@ -8,3 +8,5 @@ uint32_t Adc_Ch4(void);
 
 void adcUpdate(void);
 float adcGetTemp(void);
+float adcGetWater(void);
+uint32_t Adc_GetWaterRaw(void);
