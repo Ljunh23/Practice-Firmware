@@ -9,6 +9,11 @@
 #include "myi2c.h"
 #include "myMpu6050.h"
 #include "mySsd1306.h"
+#include "myDs1302.h"
+#include "myHcSr04.h"
+#include "myGpio.h"
+#include "rtc.h"
+#include "tim.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -16,14 +21,18 @@
 
 static mpu6050Data_t mpu_data = {0};
 extern ADC_HandleTypeDef hadc1;
+//extern TIM_HandleTypeDef htim2;
+
 void apInit(void) { 
   uartInit();
-  adcInit();
+  //adcInit();
   dht11Init();
   lcd1602Init();
   i2cScan();
   mpu6050Init();
   ssd1306Init();
+  ds1302Init();
+  hcSr04Init();
 }
 
 float internal_temp=0;
@@ -33,6 +42,8 @@ bool dht_status=false;
 //char gx_str[];
 // char gy_str[] = {};
 // char gz_str[];
+static ds1302Time_t rtc_time = {0};
+float distance_cm = 0.0f;
 
 void apMain(void) {
 
@@ -52,6 +63,10 @@ void apMain(void) {
   ssd1306DrawString(8, 3, "STM32 MULTI-SENSOR", SSD1306_COLOR_WHITE);
   ssd1306DrawLine(4, 13, 124, 13, SSD1306_COLOR_WHITE);
   ssd1306Update();
+  HAL_TIM_Base_Start_IT(&htim2);
+  RTC_TimeTypeDef sTime;
+  RTC_DateTypeDef sDate;
+
 
   while (1) {
     uint32_t current_tick = HAL_GetTick();
@@ -59,6 +74,18 @@ void apMain(void) {
     if(current_tick - tick_1000 >= 1000){
       tick_1000 = current_tick;
 
+      ds1302GetDateTime(&rtc_time);
+      printf(">sec:%02d\n", rtc_time.sec);
+      hcSr04Read(&distance_cm);
+
+      HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BIN);
+      HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BIN);
+
+      /* 시리얼 터미널로 실시간 날짜와 시간 출력 */
+      printf("Date: 20%02d-%02d-%02d ", sDate.Year, sDate.Month, sDate.Date);
+      printf("Time: %02d:%02d:%02d\r\n", sTime.Hours, sTime.Minutes, sTime.Seconds);
+
+      HAL_Delay(1000);
     }
 
     if(current_tick - tick_250 >= 250){
@@ -78,9 +105,9 @@ void apMain(void) {
     if(current_tick - tick_100 >= 100){
       tick_100 = current_tick;
       if(mpu6050Read(&mpu_data)){
-        printf(">acc_x:%.3f\r\n>acc_y:%.3f\r\n>acc_z:%.3f\r\n>gyro_x:%.3f\r\n>gyro_y:%.3f\r\n>gyro_z:%.3f\r\n",
-          mpu_data.accel_x, mpu_data.accel_y, mpu_data.accel_z, mpu_data.gyro_x, mpu_data.gyro_y, mpu_data.gyro_z
-        );
+        // printf(">acc_x:%.3f\r\n>acc_y:%.3f\r\n>acc_z:%.3f\r\n>gyro_x:%.3f\r\n>gyro_y:%.3f\r\n>gyro_z:%.3f\r\n",
+        //   mpu_data.accel_x, mpu_data.accel_y, mpu_data.accel_z, mpu_data.gyro_x, mpu_data.gyro_y, mpu_data.gyro_z
+        // );
 
         ssd1306Printf(8, 16, SSD1306_COLOR_WHITE, "GX: %.1f\n", mpu_data.gyro_x);
         ssd1306Printf(8, 29, SSD1306_COLOR_WHITE, "GY: %.1f\n", mpu_data.gyro_y);
