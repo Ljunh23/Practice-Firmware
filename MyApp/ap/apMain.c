@@ -14,6 +14,8 @@
 #include "myGpio.h"
 #include "rtc.h"
 #include "tim.h"
+#include "myTimer.h"
+
 
 #include <stdint.h>
 #include <stdio.h>
@@ -33,6 +35,7 @@ void apInit(void) {
   ssd1306Init();
   ds1302Init();
   hcSr04Init();
+  timerInit();
 }
 
 float internal_temp=0;
@@ -67,9 +70,12 @@ void apMain(void) {
   RTC_TimeTypeDef sTime;
   RTC_DateTypeDef sDate;
 
+  HAL_TIM_Base_Start_IT(&htim3);
+  HAL_TIM_Base_Start_IT(&htim4);
 
   while (1) {
     uint32_t current_tick = HAL_GetTick();
+    timerLedUpdate();
 
     if(current_tick - tick_1000 >= 1000){
       tick_1000 = current_tick;
